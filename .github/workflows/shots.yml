@@ -1,0 +1,27 @@
+name: Preview screenshots
+on:
+  workflow_dispatch:
+    inputs:
+      paths:
+        description: "Space-separated paths under the preview"
+        default: "/anketa-za-gosti-na-hotel/ /ai-retseptsionist-za-hotel/"
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium webkit
+      - name: Screenshots
+        run: |
+          URLS=""
+          for p in ${{ github.event.inputs.paths }}; do URLS="$URLS https://deanooooooooo.github.io/vdiga-preview$p"; done
+          node .ci/shots.mjs $URLS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shots
+          path: shots/
