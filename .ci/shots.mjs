@@ -11,7 +11,8 @@ for (const [name, type] of [["chromium", chromium], ["webkit", webkit]]) {
       const slug = new URL(url).pathname.replace(/\W+/g, "-").replace(/^-|-$/g, "") || "home";
       await page.goto(url, { waitUntil: "networkidle" });
       await page.addStyleTag({ content: "*{animation:none!important;transition:none!important} [class*='cookie'],[id*='cookie']{display:none!important} [data-v3-play],[data-hv]{opacity:1!important;transform:none!important}" });
-      await page.waitForTimeout(600);
+      await page.evaluate(async () => { for (let y = 0; y < document.body.scrollHeight; y += 500) { scrollTo(0, y); await new Promise((r) => setTimeout(r, 80)); } scrollTo(0, 0); });
+      await page.waitForTimeout(800);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       console.log(name, width, slug, "horizontal overflow px:", overflow);
       if (name === "webkit" && width === 1440) continue;
